@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEGIS — SOS Pendant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #0B1F3A;
+    --navy-2: #102845;
+    --panel: #12304F;
+    --teal: #22A597;
+    --teal-soft: rgba(34,165,151,0.15);
+    --red: #E8495A;
+    --red-soft: rgba(232,73,90,0.16);
+    --amber: #F0A93C;
+    --ink: #EAF1F6;
+    --ink-dim: #93A6BC;
+    --line: rgba(234,241,246,0.10);
+    --display: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background: var(--navy);
+    color: var(--ink);
+    font-family: var(--body);
+    line-height:1.5;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(circle at 85% -10%, rgba(34,165,151,0.10), transparent 45%),
+      radial-gradient(circle at -10% 40%, rgba(34,165,151,0.06), transparent 40%);
+  }
+  a{color:inherit;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,31,58,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .headbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 28px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:var(--display); font-weight:700; font-size:19px; letter-spacing:0.02em;
+  }
+  .brand .dot{width:9px; height:9px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px var(--teal-soft);}
+  .navlinks{ display:flex; gap:26px; }
+  .navlinks a{
+    font-family:var(--body); font-size:13.5px; font-weight:500; color:var(--ink-dim);
+    text-decoration:none; transition:color .2s ease;
+  }
+  .navlinks a:hover{ color:var(--ink); }
+  @media (max-width:760px){ .navlinks{ display:none; } }
+
+  .status-pill{
+    display:flex; align-items:center; gap:8px;
+    font-family:var(--mono); font-size:12px; letter-spacing:0.04em;
+    padding:8px 14px; border-radius:100px;
+    border:1px solid var(--line); color: var(--teal);
+    transition:all .3s ease;
+  }
+  .status-pill.alert{ color:var(--red); border-color:rgba(232,73,90,0.4); background:var(--red-soft); }
+  .status-pill .led{width:7px; height:7px; border-radius:50%; background:currentColor;}
+  .status-pill.alert .led{ animation: blink 1s infinite; }
+  @keyframes blink{ 50%{ opacity:0.25; } }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:64px 0 40px;
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:56px;
+    align-items:center;
+  }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; color:var(--teal);
+    letter-spacing:0.14em; text-transform:uppercase; margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:''; width:22px; height:1px; background:var(--teal);}
+  h1{
+    font-family:var(--display); font-weight:700;
+    font-size:clamp(34px, 4.4vw, 54px);
+    line-height:1.04; letter-spacing:-0.01em;
+    margin-bottom:20px;
+  }
+  h1 em{ font-style:normal; color:var(--teal); }
+  .lede{ color:var(--ink-dim); font-size:16px; max-width:46ch; margin-bottom:28px; }
+  .hero-notes{ display:flex; gap:28px; margin-top:34px; flex-wrap:wrap; }
+  .hero-notes div{ font-family:var(--mono); font-size:12px; color:var(--ink-dim); }
+  .hero-notes strong{ display:block; font-family:var(--display); font-size:20px; color:var(--ink); font-weight:600;}
+
+  /* ---------- pendant ---------- */
+  .pendant-stage{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .pendant-hint{
+    font-family:var(--mono); font-size:12px; color:var(--ink-dim);
+    margin-top:22px; text-align:center; letter-spacing:0.02em;
+  }
+  .pendant-hint b{ color:var(--ink); }
+  .ring-wrap{ position:relative; width:280px; height:280px; }
+  .ripple{
+    position:absolute; inset:0; border-radius:50%;
+    border:1px solid var(--teal); opacity:0; pointer-events:none;
+  }
+  .ripple.active{ animation: ripple 1.8s ease-out infinite; }
+  .ripple.r2.active{ animation-delay:0.6s; }
+  .ripple.r3.active{ animation-delay:1.2s; }
+  .ripple.alertmode{ border-color: var(--red); }
+  @keyframes ripple{
+    0%{ transform:scale(0.72); opacity:0.55; }
+    100%{ transform:scale(1.35); opacity:0; }
+  }
+  .cord{
+    position:absolute; top:-46px; left:50%; transform:translateX(-50%);
+    width:2px; height:46px; background:linear-gradient(var(--line), transparent);
+  }
+  svg.progress-ring{ position:absolute; inset:0; transform:rotate(-90deg); }
+  .progress-ring circle{
+    fill:none; stroke-width:3;
+  }
+  .progress-ring .track{ stroke: var(--line); }
+  .progress-ring .bar{
+    stroke: var(--red);
+    stroke-linecap:round;
+    stroke-dasharray: 754;
+    stroke-dashoffset: 754;
+    transition: stroke-dashoffset 0.05s linear;
+  }
+  .pendant-btn{
+    position:absolute; inset:26px;
+    border-radius:50%;
+    border:1px solid rgba(234,241,246,0.14);
+    background: radial-gradient(circle at 32% 28%, #1a3f60, #0d2740 70%);
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    cursor:pointer; user-select:none; -webkit-tap-highlight-color: transparent;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03), 0 20px 50px rgba(0,0,0,0.45);
+    transition: transform .15s ease, background .3s ease;
+  }
+  .pendant-btn:active{ transform: scale(0.97); }
+  .pendant-btn.pressing{ background: radial-gradient(circle at 32% 28%, #472129, #2a1216 70%); }
+  .pendant-btn.alerting{ background: radial-gradient(circle at 32% 28%, #5c2430, #341015 70%); border-color: rgba(232,73,90,0.5); }
+  .pendant-icon{ width:34px; height:34px; margin-bottom:10px; opacity:0.9; }
+  .pendant-label{ font-family:var(--display); font-weight:600; font-size:14px; letter-spacing:0.08em; }
+  .pendant-sub{ font-family:var(--mono); font-size:10px; color:var(--ink-dim); margin-top:4px; letter-spacing:0.06em; }
+
+  /* ---------- dashboard ---------- */
+  section.dash{ padding:20px 0 70px; }
+  .grid{
+    display:grid; grid-template-columns: 1.3fr 1fr; gap:22px;
+  }
+  .panel{
+    background: var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:22px 24px;
+  }
+  .panel h2{
+    font-family:var(--display); font-size:14px; font-weight:600;
+    letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-dim);
+    margin-bottom:16px; display:flex; align-items:center; justify-content:space-between;
+  }
+  .panel h2 span.tag{
+    font-family:var(--mono); font-size:10px; color:var(--teal); text-transform:none; letter-spacing:0;
+  }
+
+  .map-frame{
+    width:100%; height:260px; border-radius:10px; overflow:hidden;
+    border:1px solid var(--line); background:#0a1c30;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .map-frame iframe{ width:100%; height:100%; border:0; filter: grayscale(0.15) contrast(1.05); }
+  .map-placeholder{ color:var(--ink-dim); font-family:var(--mono); font-size:12px; text-align:center; padding:20px;}
+
+  .coord-row{ display:flex; gap:14px; margin-top:16px; flex-wrap:wrap; }
+  .coord-box{ flex:1; min-width:130px; background: rgba(255,255,255,0.02); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .coord-box .k{ font-family:var(--mono); font-size:10px; color:var(--ink-dim); letter-spacing:0.06em; text-transform:uppercase; }
+  .coord-box .v{ font-family:var(--mono); font-size:15px; margin-top:4px; color:var(--ink); }
+
+  .share-row{ display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--body); font-weight:600; font-size:13px;
+    padding:10px 16px; border-radius:9px; border:1px solid var(--line);
+    background:rgba(255,255,255,0.03); color:var(--ink); cursor:pointer;
+    transition: all .2s ease;
+  }
+  .btn:hover{ background:rgba(255,255,255,0.07); }
+  .btn.primary{ background:var(--teal); color:#06231f; border-color:var(--teal); }
+  .btn.primary:hover{ background:#28b7a7; }
+  .btn:disabled{ opacity:0.4; cursor:not-allowed; }
+
+  .contacts-list{ display:flex; flex-direction:column; gap:10px; }
+  .contact{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:11px 14px; border:1px solid var(--line); border-radius:10px;
+    background:rgba(255,255,255,0.02);
+  }
+  .contact .who{ font-size:13px; font-weight:600; }
+  .contact .rel{ font-family:var(--mono); font-size:10px; color:var(--ink-dim); }
+  .contact .state{ font-family:var(--mono); font-size:10px; color:var(--ink-dim); }
+  .contact .state.notified{ color:var(--teal); }
+
+  .log{ display:flex; flex-direction:column; gap:0; margin-top:6px; max-height:220px; overflow-y:auto; }
+  .log-entry{
+    display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:12.5px;
+  }
+  .log-entry:last-child{ border-bottom:none; }
+  .log-entry .t{ font-family:var(--mono); color:var(--ink-dim); white-space:nowrap; }
+  .log-entry .m{ color:var(--ink); }
+  .log-entry.warn .m{ color:var(--amber); }
+  .log-entry.crit .m{ color:var(--red); }
+  .log-empty{ color:var(--ink-dim); font-family:var(--mono); font-size:12px; padding:8px 0; }
+
+  .full{ grid-column: 1 / -1; }
+
+  /* ---------- new content sections ---------- */
+  .howworks, .features, .specs, .faq{ padding:64px 0; border-top:1px solid var(--line); }
+  .section-title{
+    font-family:var(--display); font-weight:700; font-size:clamp(26px,3vw,34px);
+    letter-spacing:-0.01em; margin-bottom:36px; max-width:20ch;
+  }
+
+  .steps-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .step-card{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:26px 24px; }
+  .step-num{ font-family:var(--mono); font-size:12px; color:var(--teal); letter-spacing:0.08em; margin-bottom:14px; }
+  .step-card h3{ font-family:var(--display); font-size:19px; font-weight:600; margin-bottom:10px; }
+  .step-card p{ color:var(--ink-dim); font-size:14px; line-height:1.6; }
+
+  .features-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .feature-card{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px; transition: border-color .2s ease; }
+  .feature-card:hover{ border-color: rgba(34,165,151,0.4); }
+  .f-icon{ font-size:26px; margin-bottom:14px; }
+  .feature-card h3{ font-family:var(--display); font-size:16px; font-weight:600; margin-bottom:8px; }
+  .feature-card p{ color:var(--ink-dim); font-size:13.5px; line-height:1.6; }
+
+  .specs-table{ border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .spec-row{ display:flex; justify-content:space-between; padding:16px 22px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .spec-row:last-child{ border-bottom:none; }
+  .spec-k{ font-family:var(--mono); font-size:12.5px; color:var(--ink-dim); letter-spacing:0.03em; }
+  .spec-v{ font-family:var(--mono); font-size:12.5px; color:var(--ink); }
+
+  .faq-list{ display:flex; flex-direction:column; gap:10px; }
+  .faq-item{ background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .faq-q{
+    width:100%; text-align:left; background:none; border:none; cursor:pointer;
+    color:var(--ink); font-family:var(--body); font-weight:600; font-size:14.5px;
+    padding:18px 22px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .faq-plus{ color:var(--teal); font-family:var(--mono); font-size:16px; transition:transform .2s ease; flex-shrink:0; margin-left:14px; }
+  .faq-item.open .faq-plus{ transform:rotate(45deg); }
+  .faq-a{ max-height:0; overflow:hidden; transition:max-height .25s ease; }
+  .faq-a p{ padding:0 22px 18px; color:var(--ink-dim); font-size:13.5px; line-height:1.7; }
+  .faq-item.open .faq-a{ max-height:220px; }
+
+  footer{
+    border-top:1px solid var(--line); padding:26px 0 46px; margin-top:10px;
+  }
+  footer p{ font-family:var(--mono); font-size:11.5px; color:var(--ink-dim); max-width:70ch; line-height:1.7; }
+  footer strong{ color:var(--ink); }
+
+  /* ---------- auth overlay ---------- */
+  #authOverlay{
+    position:fixed; inset:0; z-index:200;
+    background: var(--navy);
+    background-image:
+      radial-gradient(circle at 85% -10%, rgba(34,165,151,0.14), transparent 45%),
+      radial-gradient(circle at -10% 40%, rgba(34,165,151,0.08), transparent 40%);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+  }
+  .auth-card{
+    width:100%; max-width:400px;
+    background: var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:34px 30px;
+  }
+  .auth-brand{ display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:700; font-size:19px; margin-bottom:6px; }
+  .auth-brand .dot{ width:9px; height:9px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px var(--teal-soft); }
+  .auth-step{ display:none; }
+  .auth-step.active{ display:block; }
+  .auth-title{ font-family:var(--display); font-weight:700; font-size:22px; margin:18px 0 6px; }
+  .auth-sub{ color:var(--ink-dim); font-size:13.5px; margin-bottom:24px; line-height:1.6; }
+  .auth-field{ margin-bottom:16px; }
+  .auth-field label{ display:block; font-family:var(--mono); font-size:11px; color:var(--ink-dim); letter-spacing:0.05em; text-transform:uppercase; margin-bottom:7px; }
+  .auth-field input{
+    width:100%; padding:12px 14px; border-radius:10px;
+    border:1px solid var(--line); background:rgba(255,255,255,0.03); color:var(--ink);
+    font-family:var(--body); font-size:14.5px; outline:none;
+  }
+  .auth-field input:focus{ border-color: var(--teal); }
+  .otp-boxes{ display:flex; gap:10px; margin-bottom:16px; }
+  .otp-boxes input{
+    width:100%; aspect-ratio:1; text-align:center; font-family:var(--mono); font-size:20px;
+    border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,0.03); color:var(--ink); outline:none;
+  }
+  .otp-boxes input:focus{ border-color: var(--teal); }
+  .auth-btn{
+    width:100%; padding:13px; border-radius:10px; border:none;
+    background: var(--teal); color:#06231f; font-family:var(--body); font-weight:600; font-size:14.5px;
+    cursor:pointer; transition: background .2s ease;
+  }
+  .auth-btn:hover{ background:#28b7a7; }
+  .auth-btn:disabled{ opacity:0.5; cursor:not-allowed; }
+  .auth-error{ color:var(--red); font-size:12.5px; font-family:var(--mono); margin-top:10px; min-height:16px; }
+  .demo-otp-banner{
+    margin-top:18px; padding:12px 14px; border-radius:10px;
+    background: var(--teal-soft); border:1px dashed rgba(34,165,151,0.5);
+    font-family:var(--mono); font-size:12px; color:var(--teal); text-align:center;
+  }
+  .demo-otp-banner b{ font-size:16px; letter-spacing:0.1em; }
+  .auth-back{ display:block; text-align:center; margin-top:16px; font-family:var(--mono); font-size:12px; color:var(--ink-dim); background:none; border:none; cursor:pointer; }
+  .auth-back:hover{ color:var(--ink); }
+  .auth-footnote{ margin-top:22px; font-family:var(--mono); font-size:10.5px; color:var(--ink-dim); text-align:center; line-height:1.6; }
+
+  body.locked{ overflow:hidden; }
+
+  @media (max-width: 900px){
+    .hero{ grid-template-columns:1fr; padding-top:40px; }
+    .pendant-stage{ order:-1; }
+    .grid{ grid-template-columns:1fr; }
+    .steps-grid, .features-grid{ grid-template-columns:1fr; }
+    .spec-row{ padding:14px 18px; }
+  }
+</style>
+</head>
+<body class="locked">
+
+<div id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-brand"><span class="dot"></span> AEGIS</div>
+
+    <!-- Step 1: Phone entry -->
+    <div class="auth-step active" id="stepPhone">
+      <div class="auth-title">Sign in</div>
+      <div class="auth-sub">Enter your phone number to receive a one-time code and access your pendant dashboard.</div>
+      <div class="auth-field">
+        <label>Full name</label>
+        <input type="text" id="loginName" placeholder="e.g. Priya Sharma" autocomplete="name">
+      </div>
+      <div class="auth-field">
+        <label>Phone number</label>
+        <input type="tel" id="loginPhone" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric">
+      </div>
+      <button class="auth-btn" id="sendOtpBtn">Send OTP</button>
+      <div class="auth-error" id="phoneError"></div>
+    </div>
+
+    <!-- Step 2: OTP entry -->
+    <div class="auth-step" id="stepOtp">
+      <div class="auth-title">Verify your number</div>
+      <div class="auth-sub">Enter the 6-digit code sent to <b id="otpPhoneDisplay"></b>.</div>
+      <div class="otp-boxes">
+        <input type="text" maxlength="1" inputmode="numeric">
+        <input type="text" maxlength="1" inputmode="numeric">
+        <input type="text" maxlength="1" inputmode="numeric">
+        <input type="text" maxlength="1" inputmode="numeric">
+        <input type="text" maxlength="1" inputmode="numeric">
+        <input type="text" maxlength="1" inputmode="numeric">
+      </div>
+      <button class="auth-btn" id="verifyOtpBtn">Verify &amp; continue</button>
+      <div class="auth-error" id="otpError"></div>
+      <button class="auth-back" id="backToPhone">← Use a different number</button>
+      <div class="demo-otp-banner">DEMO MODE — no real SMS is sent.<br>Your code is <b id="demoOtpCode">——————</b></div>
+    </div>
+
+    <div class="auth-footnote">This login is a front-end simulation for the project demo. A production build would verify the OTP through a real SMS gateway (e.g. Twilio, MSG91) on a backend server.</div>
+  </div>
+</div>
+
+<header>
+  <div class="headbar">
+    <div class="brand"><span class="dot" id="brandDot"></span> AEGIS</div>
+    <nav class="navlinks">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#specs">Specs</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="status-pill" id="statusPill"><span class="led"></span><span id="statusText">DEVICE ARMED</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Wearable safety pendant</div>
+      <h1>Press. Hold.<br>Help finds <em>you</em>.</h1>
+      <p class="lede">AEGIS is a wearable panic button. Hold the pendant button for two seconds and it captures your live GPS location and pushes it straight to your emergency contacts — no unlocking a phone, no typing an address.</p>
+      <div class="hero-notes">
+        <div><strong id="statAccuracy">—</strong>gps accuracy</div>
+        <div><strong id="statContacts">3</strong>contacts linked</div>
+        <div><strong id="statAlerts">0</strong>alerts sent today</div>
+      </div>
+    </div>
+
+    <div class="pendant-stage">
+      <div class="cord"></div>
+      <div class="ring-wrap">
+        <div class="ripple r1" id="ripple1"></div>
+        <div class="ripple r2" id="ripple2"></div>
+        <div class="ripple r3" id="ripple3"></div>
+        <svg class="progress-ring" width="280" height="280" viewBox="0 0 260 260">
+          <circle class="track" cx="130" cy="130" r="120"></circle>
+          <circle class="bar" id="progressBar" cx="130" cy="130" r="120"></circle>
+        </svg>
+        <div class="pendant-btn" id="pendantBtn">
+          <svg class="pendant-icon" id="pendantIcon" viewBox="0 0 24 24" fill="none" stroke="#EAF1F6" stroke-width="1.6">
+            <path d="M12 2C8 2 5 5.2 5 9.5c0 5.6 5.6 10.3 6.6 11.1a.6.6 0 0 0 .8 0C13.4 19.8 19 15.1 19 9.5 19 5.2 16 2 12 2z"/>
+            <circle cx="12" cy="9.5" r="2.6"/>
+          </svg>
+          <div class="pendant-label" id="pendantLabel">HOLD</div>
+          <div class="pendant-sub" id="pendantSub">2 SEC TO ALERT</div>
+        </div>
+      </div>
+      <div class="pendant-hint">Press and hold the pendant &nbsp;<b>or</b>&nbsp; tap and hold on touch/mouse to simulate an SOS trigger.</div>
+      <button class="btn" id="testLocBtn" style="margin-top:16px;">Test location access</button>
+      <div id="testLocResult" style="font-family:var(--mono); font-size:11.5px; color:var(--ink-dim); margin-top:10px; text-align:center; max-width:280px;"></div>
+    </div>
+  </section>
+
+  <section class="dash">
+    <div class="grid">
+      <div class="panel">
+        <h2>Live location <span class="tag" id="mapTag">awaiting trigger</span></h2>
+        <div class="map-frame" id="mapFrame">
+          <div class="map-placeholder">No location captured yet.<br>Trigger the pendant to pull a GPS fix.</div>
+        </div>
+        <div class="coord-row">
+          <div class="coord-box"><div class="k">Latitude</div><div class="v" id="latVal">—</div></div>
+          <div class="coord-box"><div class="k">Longitude</div><div class="v" id="lonVal">—</div></div>
+          <div class="coord-box"><div class="k">Accuracy</div><div class="v" id="accVal">—</div></div>
+          <div class="coord-box"><div class="k">Captured</div><div class="v" id="timeVal">—</div></div>
+        </div>
+        <div class="share-row">
+          <button class="btn primary" id="shareBtn" disabled>Share location</button>
+          <button class="btn" id="copyBtn" disabled>Copy maps link</button>
+          <button class="btn" id="resolveBtn" disabled>Mark resolved</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Emergency contacts</h2>
+        <div class="contacts-list" id="contactsList"></div>
+      </div>
+
+      <div class="panel full">
+        <h2>Alert log</h2>
+        <div class="log" id="logList">
+          <div class="log-empty">No events yet — this session's activity will appear here.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+  <section class="howworks" id="how">
+    <div class="wrap">
+      <div class="eyebrow">How it works</div>
+      <h2 class="section-title">Three steps, no phone required</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3>Wear it</h3>
+          <p>Clip AEGIS to a lanyard, belt, or bag. It's always on, always paired, and needs no setup once configured.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3>Press and hold</h3>
+          <p>Hold the button for 2 seconds. The delay is deliberate — long enough to avoid accidental knocks, short enough to matter in a real emergency.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3>Help is routed</h3>
+          <p>Your live GPS location goes straight to your emergency contacts with a map link, so they know exactly where to go.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="eyebrow">Built for real emergencies</div>
+      <h2 class="section-title">What the pendant does</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="f-icon">📍</div>
+          <h3>Live GPS tracking</h3>
+          <p>Pulls an accurate location fix the moment it's triggered and keeps updating while an alert is active.</p>
+        </div>
+        <div class="feature-card">
+          <div class="f-icon">🔋</div>
+          <h3>72-hour battery</h3>
+          <p>Standby power lasts up to three days on a single charge, with a low-battery warning sent to your phone.</p>
+        </div>
+        <div class="feature-card">
+          <div class="f-icon">💧</div>
+          <h3>Water resistant</h3>
+          <p>IP67-rated housing survives rain, sweat, and accidental splashes — built for daily wear, not just demos.</p>
+        </div>
+        <div class="feature-card">
+          <div class="f-icon">👥</div>
+          <h3>Multiple contacts</h3>
+          <p>Alerts up to five emergency contacts at once, so it doesn't rely on a single person seeing it in time.</p>
+        </div>
+        <div class="feature-card">
+          <div class="f-icon">🎙️</div>
+          <h3>Two-way audio</h3>
+          <p>Once an alert is confirmed, a contact can call back through the pendant's built-in speaker and mic.</p>
+        </div>
+        <div class="feature-card">
+          <div class="f-icon">🛡️</div>
+          <h3>Fall detection</h3>
+          <p>Built-in accelerometer can auto-trigger an alert if it detects a hard fall, even if the button isn't pressed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs" id="specs">
+    <div class="wrap">
+      <div class="eyebrow">Hardware</div>
+      <h2 class="section-title">Specifications</h2>
+      <div class="specs-table">
+        <div class="spec-row"><div class="spec-k">Dimensions</div><div class="spec-v">32mm × 32mm × 9mm</div></div>
+        <div class="spec-row"><div class="spec-k">Weight</div><div class="spec-v">14g</div></div>
+        <div class="spec-row"><div class="spec-k">Battery life</div><div class="spec-v">Up to 72 hours standby</div></div>
+        <div class="spec-row"><div class="spec-k">Charging</div><div class="spec-v">Magnetic USB-C dock</div></div>
+        <div class="spec-row"><div class="spec-k">Connectivity</div><div class="spec-v">Bluetooth LE 5.0 to companion app</div></div>
+        <div class="spec-row"><div class="spec-k">Location source</div><div class="spec-v">Phone-assisted GPS (via paired app)</div></div>
+        <div class="spec-row"><div class="spec-k">Water rating</div><div class="spec-v">IP67</div></div>
+        <div class="spec-row"><div class="spec-k">Trigger</div><div class="spec-v">2-second hold, single button</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <div class="eyebrow">Questions</div>
+      <h2 class="section-title">Frequently asked</h2>
+      <div class="faq-list" id="faqList">
+        <div class="faq-item">
+          <button class="faq-q">Does it work without my phone nearby? <span class="faq-plus">+</span></button>
+          <div class="faq-a"><p>The pendant needs a paired phone within Bluetooth range to relay GPS and send alerts, since the pendant itself has no cellular radio. This keeps the hardware small and the battery life long.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">What happens if I trigger it by accident? <span class="faq-plus">+</span></button>
+          <div class="faq-a"><p>You have a 10-second window after the hold completes to cancel from the companion app before contacts are notified. False alarms happen — the system is designed to make cancelling just as easy as triggering.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">Can I add or remove emergency contacts? <span class="faq-plus">+</span></button>
+          <div class="faq-a"><p>Yes, contacts are managed from the companion app and can be updated any time — no need to re-pair the pendant.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">Is my location tracked all the time? <span class="faq-plus">+</span></button>
+          <div class="faq-a"><p>No. Location is only captured when the button is held or a fall is detected. AEGIS does not continuously track or store your movements.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <p><strong>About this build.</strong> This is a browser-based prototype for a college project. The pendant press is simulated with a hold-to-confirm button (matching how real panic pendants avoid accidental triggers), and location comes from your browser's Geolocation API, the same source a paired phone app would use. In a production version, the physical pendant would talk to a companion phone app over Bluetooth LE, and the phone would forward the GPS fix and battery/signal state to a backend (e.g. over cellular or Wi-Fi) which would then text, call, or push-notify the emergency contacts below — that server-side dispatch is the one part a static website can't do on its own.</p>
+  </div>
+</footer>
+
+<script>
+  const pendantBtn = document.getElementById('pendantBtn');
+  const pendantIcon = document.getElementById('pendantIcon');
+  const pendantLabel = document.getElementById('pendantLabel');
+  const pendantSub = document.getElementById('pendantSub');
+  const progressBar = document.getElementById('progressBar');
+  const ripples = [document.getElementById('ripple1'), document.getElementById('ripple2'), document.getElementById('ripple3')];
+  const statusPill = document.getElementById('statusPill');
+  const statusText = document.getElementById('statusText');
+  const brandDot = document.getElementById('brandDot');
+  const mapFrame = document.getElementById('mapFrame');
+  const mapTag = document.getElementById('mapTag');
+  const latVal = document.getElementById('latVal');
+  const lonVal = document.getElementById('lonVal');
+  const accVal = document.getElementById('accVal');
+  const timeVal = document.getElementById('timeVal');
+  const statAccuracy = document.getElementById('statAccuracy');
+  const statAlerts = document.getElementById('statAlerts');
+  const shareBtn = document.getElementById('shareBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const resolveBtn = document.getElementById('resolveBtn');
+  const logList = document.getElementById('logList');
+  const contactsList = document.getElementById('contactsList');
+
+  const CIRC = 2 * Math.PI * 120; // 753.98
+  const HOLD_MS = 2000;
+
+  let holdTimer = null;
+  let holdStart = null;
+  let rafId = null;
+  let alertActive = false;
+  let alertCount = 0;
+  let lastCoords = null;
+
+  const contacts = [
+    { name: 'Mum — Priya', rel: 'Primary contact' },
+    { name: 'Arjun', rel: 'Roommate' },
+    { name: 'Campus Security', rel: 'Emergency desk' },
+  ];
+
+  function renderContacts(notified){
+    contactsList.innerHTML = '';
+    contacts.forEach(c => {
+      const row = document.createElement('div');
+      row.className = 'contact';
+      row.innerHTML = `
+        <div>
+          <div class="who">${c.name}</div>
+          <div class="rel">${c.rel}</div>
+        </div>
+        <div class="state ${notified ? 'notified' : ''}">${notified ? '✓ notified' : 'standing by'}</div>
+      `;
+      contactsList.appendChild(row);
+    });
+  }
+  renderContacts(false);
+
+  function addLog(msg, level){
+    if(logList.querySelector('.log-empty')) logList.innerHTML = '';
+    const row = document.createElement('div');
+    row.className = 'log-entry' + (level ? ' ' + level : '');
+    const t = new Date();
+    const stamp = t.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    row.innerHTML = `<div class="t">${stamp}</div><div class="m">${msg}</div>`;
+    logList.prepend(row);
+  }
+
+  function setProgress(fraction){
+    const offset = CIRC - (fraction * CIRC);
+    progressBar.style.strokeDashoffset = offset;
+  }
+
+  function startHold(e){
+    if(alertActive) return;
+    if(e.type === 'mousedown' && e.button !== 0) return;
+    holdStart = Date.now();
+    pendantBtn.classList.add('pressing');
+    pendantLabel.textContent = 'HOLD…';
+    addLog('Button pressed — hold to confirm SOS.');
+
+    function tick(){
+      const elapsed = Date.now() - holdStart;
+      const frac = Math.min(elapsed / HOLD_MS, 1);
+      setProgress(frac);
+      if(frac >= 1){
+        triggerAlert();
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function cancelHold(){
+    if(alertActive) return;
+    if(rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    if(holdStart && (Date.now() - holdStart) < HOLD_MS){
+      addLog('Hold released early — no alert sent.', 'warn');
+    }
+    holdStart = null;
+    pendantBtn.classList.remove('pressing');
+    pendantLabel.textContent = 'HOLD';
+    setProgress(0);
+  }
+
+  function triggerAlert(){
+    alertActive = true;
+    if(rafId) cancelAnimationFrame(rafId);
+    pendantBtn.classList.remove('pressing');
+    pendantBtn.classList.add('alerting');
+    pendantLabel.textContent = 'SOS SENT';
+    pendantSub.textContent = 'LOCATING…';
+    setProgress(1);
+
+    ripples.forEach(r => { r.classList.add('active'); r.classList.add('alertmode'); });
+    statusPill.classList.add('alert');
+    statusText.textContent = 'SOS ACTIVE';
+    brandDot.style.background = '#E8495A';
+    brandDot.style.boxShadow = '0 0 0 4px rgba(232,73,90,0.2)';
+
+    addLog('SOS triggered. Requesting GPS fix…', 'crit');
+    getLocation();
+  }
+
+  function getLocation(){
+    if(!navigator.geolocation){
+      addLog('Geolocation not supported on this device/browser.', 'warn');
+      finishAlert(null);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        lastCoords = { latitude, longitude, accuracy };
+        addLog(`GPS fix acquired — accuracy ±${Math.round(accuracy)}m.`);
+        renderLocation(latitude, longitude, accuracy);
+        finishAlert(lastCoords);
+      },
+      err => {
+        let reason = 'Unknown error.';
+        if(err.code === 1) reason = 'Permission denied — location access was blocked in the browser.';
+        else if(err.code === 2) reason = 'Position unavailable — device could not determine a location (check OS location services are ON).';
+        else if(err.code === 3) reason = 'Timed out waiting for a GPS fix — try again, or move near a window.';
+        addLog(`Location failed: ${reason}`, 'warn');
+        mapFrame.innerHTML = `<div class="map-placeholder" style="color:#F0A93C;">⚠ ${reason}</div>`;
+        mapTag.textContent = 'error';
+        finishAlert(null);
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+    );
+  }
+
+  function renderLocation(lat, lon, acc){
+    latVal.textContent = lat.toFixed(5);
+    lonVal.textContent = lon.toFixed(5);
+    accVal.textContent = `±${Math.round(acc)} m`;
+    timeVal.textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    statAccuracy.textContent = `±${Math.round(acc)}m`;
+    mapTag.textContent = 'live fix';
+
+    const delta = 0.01;
+    const bbox = `${lon-delta},${lat-delta},${lon+delta},${lat+delta}`;
+    mapFrame.innerHTML = `<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}" loading="lazy"></iframe>`;
+
+    shareBtn.disabled = false;
+    copyBtn.disabled = false;
+    resolveBtn.disabled = false;
+  }
+
+  function finishAlert(coords){
+    alertCount += 1;
+    statAlerts.textContent = alertCount;
+    pendantSub.textContent = 'CONTACTS NOTIFIED';
+    renderContacts(true);
+    contacts.forEach(c => addLog(`${c.name} notified with your location.`));
+    addLog('SOS session complete — pendant remains active until resolved.', 'crit');
+  }
+
+  function resetAll(){
+    alertActive = false;
+    pendantBtn.classList.remove('alerting', 'pressing');
+    pendantLabel.textContent = 'HOLD';
+    pendantSub.textContent = '2 SEC TO ALERT';
+    setProgress(0);
+    ripples.forEach(r => { r.classList.remove('active'); r.classList.remove('alertmode'); });
+    statusPill.classList.remove('alert');
+    statusText.textContent = 'DEVICE ARMED';
+    brandDot.style.background = '';
+    brandDot.style.boxShadow = '';
+    renderContacts(false);
+    shareBtn.disabled = true;
+    copyBtn.disabled = true;
+    resolveBtn.disabled = true;
+    addLog('Alert marked resolved. Pendant re-armed.');
+  }
+
+  pendantBtn.addEventListener('mousedown', startHold);
+  pendantBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startHold(e); }, { passive: false });
+  pendantBtn.addEventListener('mouseup', cancelHold);
+  pendantBtn.addEventListener('mouseleave', cancelHold);
+  pendantBtn.addEventListener('touchend', cancelHold);
+
+  shareBtn.addEventListener('click', async () => {
+    if(!lastCoords) return;
+    const { latitude, longitude } = lastCoords;
+    const url = `https://www.google.com/maps?q=${latitude},${longitude}`;
+    const text = `I need help — this is my current location: ${url}`;
+    if(navigator.share){
+      try{
+        await navigator.share({ title: 'AEGIS SOS location', text, url });
+        addLog('Location shared via device share sheet.');
+      }catch(err){ /* user cancelled */ }
+    }else{
+      try{
+        await navigator.clipboard.writeText(text);
+        addLog('Share sheet unavailable — message with location copied to clipboard instead.');
+      }catch(err){
+        addLog('Could not share or copy automatically — use the maps link below.', 'warn');
+      }
+    }
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    if(!lastCoords) return;
+    const { latitude, longitude } = lastCoords;
+    const url = `https://www.google.com/maps?q=${latitude},${longitude}`;
+    try{
+      await navigator.clipboard.writeText(url);
+      addLog('Maps link copied to clipboard.');
+    }catch(err){
+      addLog('Clipboard blocked by browser — copy the coordinates manually.', 'warn');
+    }
+  });
+
+  resolveBtn.addEventListener('click', resetAll);
+
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.querySelector('.faq-q').addEventListener('click', () => {
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if(!wasOpen) item.classList.add('open');
+    });
+  });
+
+  /* ---------- login + OTP demo flow ---------- */
+  let generatedOtp = '';
+  const stepPhone = document.getElementById('stepPhone');
+  const stepOtp = document.getElementById('stepOtp');
+  const loginName = document.getElementById('loginName');
+  const loginPhone = document.getElementById('loginPhone');
+  const sendOtpBtn = document.getElementById('sendOtpBtn');
+  const phoneError = document.getElementById('phoneError');
+  const otpPhoneDisplay = document.getElementById('otpPhoneDisplay');
+  const demoOtpCode = document.getElementById('demoOtpCode');
+  const otpInputs = document.querySelectorAll('.otp-boxes input');
+  const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+  const otpError = document.getElementById('otpError');
+  const backToPhone = document.getElementById('backToPhone');
+  const authOverlay = document.getElementById('authOverlay');
+
+  sendOtpBtn.addEventListener('click', () => {
+    const name = loginName.value.trim();
+    const phone = loginPhone.value.trim();
+    if(name.length < 2){
+      phoneError.textContent = 'Please enter your name.';
+      return;
+    }
+    if(!/^\d{10}$/.test(phone)){
+      phoneError.textContent = 'Enter a valid 10-digit phone number.';
+      return;
+    }
+    phoneError.textContent = '';
+    generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+    otpPhoneDisplay.textContent = '+91 ' + phone.slice(0,5) + ' ' + phone.slice(5);
+    demoOtpCode.textContent = generatedOtp;
+    stepPhone.classList.remove('active');
+    stepOtp.classList.add('active');
+    otpInputs.forEach(i => i.value = '');
+    otpInputs[0].focus();
+  });
+
+  otpInputs.forEach((input, idx) => {
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/\D/g,'');
+      if(input.value && idx < otpInputs.length - 1) otpInputs[idx+1].focus();
+    });
+    input.addEventListener('keydown', (e) => {
+      if(e.key === 'Backspace' && !input.value && idx > 0) otpInputs[idx-1].focus();
+    });
+  });
+
+  verifyOtpBtn.addEventListener('click', () => {
+    const entered = Array.from(otpInputs).map(i => i.value).join('');
+    if(entered.length < 6){
+      otpError.textContent = 'Enter all 6 digits.';
+      return;
+    }
+    if(entered !== generatedOtp){
+      otpError.textContent = 'Incorrect code. Check the demo code below and try again.';
+      return;
+    }
+    otpError.textContent = '';
+    authOverlay.style.transition = 'opacity .35s ease';
+    authOverlay.style.opacity = '0';
+    setTimeout(() => {
+      authOverlay.style.display = 'none';
+      document.body.classList.remove('locked');
+      addLog(`Signed in as ${loginName.value.trim() || 'user'} — pendant armed.`);
+    }, 350);
+  });
+
+  backToPhone.addEventListener('click', () => {
+    stepOtp.classList.remove('active');
+    stepPhone.classList.add('active');
+    otpError.textContent = '';
+  });
+
+  const testLocBtn = document.getElementById('testLocBtn');
+  const testLocResult = document.getElementById('testLocResult');
+  testLocBtn.addEventListener('click', () => {
+    testLocResult.style.color = 'var(--ink-dim)';
+    testLocResult.textContent = 'Requesting location…';
+    if(!navigator.geolocation){
+      testLocResult.style.color = 'var(--red)';
+      testLocResult.textContent = 'Geolocation is not supported in this browser.';
+      return;
+    }
+    if(location.protocol === 'file:'){
+      testLocResult.style.color = 'var(--amber)';
+      testLocResult.textContent = 'Note: page opened as a local file — some browsers restrict location here. If this fails, try running via a local server.';
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        testLocResult.style.color = 'var(--teal)';
+        testLocResult.textContent = `✓ Works — got ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)} (±${Math.round(pos.coords.accuracy)}m)`;
+      },
+      err => {
+        let reason = 'Unknown error.';
+        if(err.code === 1) reason = 'Permission denied by browser.';
+        else if(err.code === 2) reason = 'Position unavailable — check OS location services are ON.';
+        else if(err.code === 3) reason = 'Request timed out.';
+        testLocResult.style.color = 'var(--red)';
+        testLocResult.textContent = `✗ ${reason}`;
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+    );
+  });
+</script>
+
+</body>
+</html>
